@@ -50,18 +50,21 @@ pipeline {
             }
         }
 
-       stage('CODE ANALYSIS with SONARQUBE') {
-    steps {
-        withSonarQubeEnv('sonar-pro') {
-            sh '''
-                mvn sonar:sonar \
-                -Dsonar.projectKey=vprofile \
-                -Dsonar.projectName=vprofile-repo \
-                -Dsonar.projectVersion=1.0
-            '''
+        stage('CODE ANALYSIS with SONARQUBE') {
+            steps {
+                withSonarQubeEnv('sonar-pro') {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh '''
+                            mvn sonar:sonar \
+                            -Dsonar.projectKey=vprofile \
+                            -Dsonar.projectName=vprofile-repo \
+                            -Dsonar.projectVersion=1.0 \
+                            -Dsonar.login=$SONAR_TOKEN
+                        '''
+                    }
+                }
+            }
         }
-    }
-}
 
         stage('Publish to Nexus Repository Manager') {
             steps {
